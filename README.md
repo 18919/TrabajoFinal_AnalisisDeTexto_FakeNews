@@ -1,58 +1,97 @@
-# FakeNewsLab 2.0 — APIT
+# FakeNewsLab 2.0
 
-Prototipo de licenciatura: clasificación binaria de noticias en inglés mediante TF-IDF y características estadísticas, sin RoBERTa, spaCy, PyTorch ni GPU. No verifica hechos. Se conserva el tema del borrador, no su arquitectura neuronal.
+**Detección automática de noticias falsas mediante TF-IDF, características estadísticas y aprendizaje automático.**
 
-## Windows CMD
-Descomprime en una carpeta nueva, independiente de FakeNewsLab 1. Abre la carpeta FakeNewsLab2 en el Explorador (debe contener main.py), escribe `cmd` en la barra de direcciones y pulsa Enter. Ejecuta cada comando individualmente:
+Proyecto final de Análisis y Procesamiento Inteligente de Textos (APIT), Facultad de Ingeniería, UNAM, semestre 2027-I, grupo 1.
 
-```
+## Integrantes
+
+- Cano Vázquez Axel Zaid
+- Urbano Meza Joseph Gael
+
+## Descripción
+
+Prototipo de clasificación binaria de noticias en inglés. Compara siete configuraciones de aprendizaje supervisado y estudia si añadir once indicadores estadísticos y estilométricos a TF-IDF mejora el F1 macro de la regresión logística. Incluye normalización Porter, distribución de Zipf, espacio vectorial, TF-IDF y similitud coseno. No es un verificador factual.
+
+## Resultados experimentales
+
+Corpus ISOT: 44,898 registros originales; 38,826 tras depuración; 31,060 de entrenamiento y 7,766 de prueba. Partición estratificada 80/20, semilla 42. El piloto utilizó 2,000 documentos (1,600/400).
+
+| Modelo | F1 macro piloto | F1 macro completo |
+|---|---:|---:|
+| Clase mayoritaria | 0.3506 | 0.3502 |
+| Naive Bayes + TF-IDF | 0.9288 | 0.9464 |
+| SVM + TF-IDF | 0.9646 | 0.9887 |
+| Regresión logística + TF | 0.9672 | 0.9855 |
+| Regresión logística + TF-IDF | 0.9519 | 0.9813 |
+| Regresión logística + estadísticas | 0.8635 | 0.8732 |
+| Regresión logística híbrida | 0.9368 | 0.9850 |
+
+El modelo híbrido mejora 0.364 puntos porcentuales frente a la regresión logística con TF-IDF en la prueba completa, pero no en el piloto. SVM obtiene el mayor F1 macro en la corrida completa. El contraste pareado exploratorio del reporte (McNemar bilateral, p = 0.0358) compara errores de clasificación; no demuestra generalización ni superioridad universal.
+
+![Comparación de modelos](resultados_isot/comparacion.png)
+
+![Matriz de confusión del modelo híbrido](resultados_isot/confusion_lr_hibrido.png)
+
+## Instalación (Windows CMD)
+
+Se requiere Python 3.11 y Git para clonar el repositorio. También puede descargarse el código mediante Code > Download ZIP.
+
+```cmd
+git clone https://github.com/18919/TrabajoFinal_AnalisisDeTexto_FakeNews.git
+cd TrabajoFinal_AnalisisDeTexto_FakeNews
 py -3.11 -m venv .venv
 .venv\Scripts\activate.bat
-python --version
 python -m pip install -r requirements.txt
-python -c "import sklearn, nltk, matplotlib; print('OK')"
 python -m unittest discover -s tests -v
+```
+
+Las ocho pruebas automatizadas se ejecutaron correctamente en el equipo experimental. No se requiere GPU, spaCy ni PyTorch. Si una política de seguridad bloquea bibliotecas, consultar al administrador o usar un entorno autorizado.
+
+## Dataset y ejecución
+
+Descargar [ISOT Fake and Real News Dataset](https://www.kaggle.com/datasets/clmentbisaillon/fake-and-real-news-dataset) y extraer `Fake.csv` y `True.csv` en `data/isot/`. Los datos originales no se redistribuyen en este repositorio.
+
+```cmd
 python main.py demo
-```
-
-Si Windows bloquea una DLL, no desactives políticas de seguridad; consulta al administrador o usa un entorno Linux autorizado. No se reutiliza el entorno virtual anterior. NLTK PorterStemmer y las stopwords de scikit-learn no requieren descargar recursos adicionales.
-
-## Datos reales
-Descarga manualmente el ZIP de https://www.kaggle.com/datasets/clmentbisaillon/fake-and-real-news-dataset y extrae True.csv y Fake.csv en `data/isot/`. No mezcles datos de ejemplo y datos reales. La descarga puede requerir cuenta. No se incluyen los CSV reales.
-
-```
-python main.py train --data data/isot --limit 2000 --output resultados_piloto
-```
-
-Para el experimento completo, sin límite:
-
-```
-python main.py train --data data/isot --output resultados_isot
+python main.py train --limit 2000 --output resultados_piloto
+python main.py train --output resultados_isot
 python gui.py
 ```
 
-En la interfaz selecciona `resultados_isot/modelo.joblib`. También puedes usar terminal:
+El modo demo usa textos sintéticos y solo verifica el funcionamiento técnico. Los dos comandos `train` usan noticias reales etiquetadas. Para evitar sobrescribir las evidencias publicadas, se puede elegir otra carpeta con `--output`.
 
-```
-python main.py predict --model resultados_isot/modelo.joblib --text "Officials released a statement on Monday."
-```
+En la interfaz seleccionar `resultados_isot/modelo.joblib` y pegar el título y cuerpo de una noticia en inglés, no una URL. El modelo serializado se genera localmente durante el entrenamiento. No cargar archivos Joblib de fuentes desconocidas.
 
-No cargues archivos joblib de fuentes desconocidas. Para el modo demo, selecciona `resultados_demo/modelo.joblib`; las predicciones sintéticas no tienen validez científica.
+## Organización
 
-## Tres experimentos
-1. Corpus: normalización Porter y stopwords (se preservan negaciones), distribución Zipf antes/después, top20, IDF extremos, TF-IDF manual de un corpus pequeño (sin normalización L2), ranking coseno de 5 documentos del entrenamiento.
-2. Comparación: clase mayoritaria, Naive Bayes y SVM con TF-IDF, regresión logística con TF y TF-IDF. Mismo split estratificado 80/20, semilla 42; vocabulario e IDF ajustados exclusivamente en entrenamiento. Clasificación binaria: 0 verdadera, 1 falsa.
-3. Ablación: regresión logística con solo TF-IDF, solo 11 indicadores de estilo/estadística y combinación. Se compara F1 macro, se guardan errores y tiempos de ajuste e inferencia. Los tiempos incluyen transformación; no son pruebas de latencia de producción. La comparación es descriptiva y no demuestra significancia estadística.
+| Archivo o carpeta | Función |
+|---|---|
+| `main.py` | Entrenamiento, evaluación y predicción |
+| `dataset.py` | Carga y deduplicación |
+| `textops.py` | Limpieza, Porter y estadísticas |
+| `models.py` | Siete configuraciones de clasificación |
+| `analysis_corpus.py` | Zipf, TF-IDF y similitud coseno |
+| `gui.py` | Interfaz gráfica |
+| `tests/` | Pruebas automatizadas |
+| `resultados_isot/` | Resultados agregados del entrenamiento completo |
+| `resultados_piloto/` | Resultados del piloto |
+| `resultados_demo/` | Resultados sintéticos, sin validez científica |
 
-La limpieza retira HTML, URLs y marcas Reuters comunes; agrupa duplicados exactos por secuencia de palabras y excluye conflictos de etiquetas. No detecta todos los casi duplicados ni elimina todos los sesgos editoriales. El corpus ISOT puede ser fácil por diferencias de fuente: no extrapolar resultados a noticias actuales o fuentes distintas. No ajustar modelos en función de la prueba; si se desea ajustar hiperparámetros, crear validación separada. La salida probabilística logística no se ha calibrado independientemente.
+## Entorno y reproducibilidad
 
-## Archivos producidos
-- configuracion.json: tamaño, semilla, versiones principales y entorno.
-- corpus.json, top20.csv, zipf.png, ejemplo_normalizacion.txt, idf_extremos.csv, tfidf_manual.csv, similitud.csv.
-- metricas.csv, comparacion.png, confusion_*.png, predicciones.csv, errores.csv, ablacion.json, modelo.joblib.
+AMD Ryzen 5 3600 (6 núcleos, 12 hilos), 16 GB RAM, Windows 11 Pro, Python 3.11.9 y scikit-learn 1.9.1. Entrenamiento en CPU. La GPU disponible (GTX 1660) no fue necesaria. Los archivos `configuracion.json` y `metricas.csv` documentan las ejecuciones. El entrenamiento genera también predicciones, errores y modelos locales; estos archivos no se publican porque contienen texto original o modelos serializados.
 
-## Evidencias
-`resultados_demo` y `demo_log.txt` corresponden a 160 textos sintéticos generados por el programa. El resultado alto se debe a patrones artificiales, no a capacidad real. `pruebas.txt` contiene resultados de unittest. No se ha entrenado ISOT aquí y la interfaz gráfica no se ha abierto en este entorno sin pantalla. Capturar en Windows el comando de entrenamiento real, sus salidas y la interfaz; conservar los CSV y gráficas originales. Para registrar dependencias: `python -m pip freeze > versiones.txt`.
+## Limitaciones
 
-## Cambios en el artículo
-Conservar portada, problema, antecedentes, motivación y literatura pertinente. Reformular objetivo e hipótesis: evaluar si añadir estadísticas textuales a TF-IDF mejora F1 macro de regresión logística. Sustituir arquitectura RoBERTa, 24 características, calibración, SHAP y tres corpus por los experimentos efectivamente ejecutados. Agregar resultados reales, análisis de errores y limitaciones. No afirmar superioridad si el resultado no lo respalda. GitHub al final: código, README, pruebas y métricas agregadas; excluir .venv, modelos y datos originales si no se ha comprobado permiso de redistribución.
+- ISOT contiene diferencias editoriales entre fuentes y posibles casi duplicados; el rendimiento interno puede sobreestimar la generalización.
+- La salida logística no se calibró independientemente y no representa una probabilidad factual de verdad.
+- En las pruebas cualitativas, un texto periodístico recibió etiqueta verdadera (puntaje de falsedad 7.4 %) y un texto satírico también recibió etiqueta verdadera (47.6 %). Son ejemplos ilustrativos, no una evaluación externa representativa.
+- Se requiere contrastar afirmaciones con fuentes independientes y revisión humana.
+
+## Referencias principales
+
+- ISOT Research Lab, University of Victoria: [Fake News Detection Datasets](https://onlineacademiccommunity.uvic.ca/isot/2022/11/27/fake-news-detection-datasets/).
+- M. F. Porter, *An algorithm for suffix stripping*, 1980.
+- G. Salton y C. Buckley, *Term-weighting approaches in automatic text retrieval*, 1988.
+- H. Ahmed, I. Traoré y S. Saad, *Detection of online fake news using n-gram analysis and machine learning techniques*, 2017.
