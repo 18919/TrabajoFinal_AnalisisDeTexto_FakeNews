@@ -1,0 +1,7 @@
+{
+  "f1_tfidf": 0.9813202554988374,
+  "f1_estadisticas": 0.8731964360258071,
+  "f1_hibrido": 0.9849641458563442,
+  "delta_f1": 0.003643890357506785,
+  "interpretacion": "comparacion descriptiva; no prueba de significancia"
+}

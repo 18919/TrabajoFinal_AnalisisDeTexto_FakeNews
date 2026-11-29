@@ -1,0 +1,33 @@
+test_clean (test_project.ProjectTests.test_clean) ... ok
+test_csv (test_project.ProjectTests.test_csv) ... ok
+test_duplicates (test_project.ProjectTests.test_duplicates) ... ok
+test_end_to_end (test_project.ProjectTests.test_end_to_end) ... {
+  "tipo": "SINTETICO: NO VALIDEZ CIENTIFICA",
+  "original": 160,
+  "tras_deduplicacion": 160,
+  "utilizados": 160,
+  "entrenamiento": 128,
+  "prueba": 32,
+  "semilla": 42,
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "sklearn": "1.8.0",
+  "sistema": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "procesador": ""
+}
+mayoritaria: F1 macro=0.3333; entrenamiento=0.009s
+nb_tfidf: F1 macro=1.0000; entrenamiento=0.010s
+svm_tfidf: F1 macro=1.0000; entrenamiento=0.010s
+lr_tf: F1 macro=1.0000; entrenamiento=0.010s
+lr_tfidf: F1 macro=1.0000; entrenamiento=0.012s
+lr_estadisticas: F1 macro=1.0000; entrenamiento=0.004s
+lr_hibrido: F1 macro=1.0000; entrenamiento=0.014s
+ok
+test_fit_and_predict (test_project.ProjectTests.test_fit_and_predict) ... ok
+test_porter (test_project.ProjectTests.test_porter) ... ok
+test_stats (test_project.ProjectTests.test_stats) ... ok
+test_tfidf (test_project.ProjectTests.test_tfidf) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.130s
+
+OK

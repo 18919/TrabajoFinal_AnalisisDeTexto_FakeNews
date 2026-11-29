@@ -1,0 +1,8 @@
+{
+  "documentos_entrenamiento": 128,
+  "tokens_originales": 1600,
+  "vocabulario_original": 154,
+  "tokens_normalizados": 1088,
+  "vocabulario_normalizado": 139,
+  "porcentaje_top20": 87.0
+}

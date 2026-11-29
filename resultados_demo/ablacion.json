@@ -1,0 +1,7 @@
+{
+  "f1_tfidf": 1.0,
+  "f1_estadisticas": 1.0,
+  "f1_hibrido": 1.0,
+  "delta_f1": 0.0,
+  "interpretacion": "comparacion descriptiva; no prueba de significancia"
+}

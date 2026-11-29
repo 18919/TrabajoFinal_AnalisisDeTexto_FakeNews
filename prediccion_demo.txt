@@ -1,0 +1,6 @@
+{
+  "modo": "sintético",
+  "etiqueta": "Verdadera",
+  "probabilidad_modelo_falsa": 2.227916186988829e-23,
+  "advertencia": "Estimación textual, no verificación factual."
+}
